@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রাজেশ মজুমদার ডিজিটাল ২৪ - স্মার্ট পোর্টাল</title>
+    <style>
+        :root {
+            --fino-red: #d9411e;
+            --fino-blue: #1e3a8a;
+            --dark-bg: #0b0e14;
+            --gold: #ffcc00;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #f1f5f9;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* সাইডবার */
+        .navigation {
+            position: fixed;
+            top: 20px; left: 20px; bottom: 20px;
+            width: 70px; background: #fff;
+            border-radius: 10px; box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+            display: none; flex-direction: column;
+            transition: width 0.5s; overflow: hidden; z-index: 1000;
+        }
+        .navigation:hover { width: 250px; }
+        .navigation ul { width: 100%; padding: 20px 5px; }
+        .navigation ul li { position: relative; list-style: none; width: 100%; height: 60px; cursor: pointer; }
+        .navigation ul li a { display: flex; align-items: center; text-decoration: none; color: #222327; }
+        .navigation ul li a .icon { min-width: 60px; height: 60px; line-height: 70px; font-size: 1.5em; text-align: center; }
+        .navigation ul li a .title { padding: 0 10px; white-space: nowrap; font-weight: bold; }
+
+        /* লগইন বক্স এনিমেশন */
+        #auth-section { display: flex; justify-content: center; align-items: center; height: 100vh; background: var(--dark-bg); }
+        .container {
+            background-color: #fff; border-radius: 15px;
+            box-shadow: 0 14px 28px rgba(0,0,0,0.2);
+            position: relative; overflow: hidden;
+            width: 768px; height: 480px;
+        }
+        .form-container { position: absolute; top: 0; height: 100%; transition: all 0.6s ease-in-out; }
+        .sign-in-container { left: 0; width: 50%; z-index: 2; }
+        .sign-up-container { left: 0; width: 50%; opacity: 0; z-index: 1; }
+        .container.active .sign-in-container { transform: translateX(100%); }
+        .container.active .sign-up-container { transform: translateX(100%); opacity: 1; z-index: 5; }
+
+        .overlay-container { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; overflow: hidden; transition: transform 0.6s; z-index: 100; }
+        .container.active .overlay-container { transform: translateX(-100%); }
+        .overlay { background: linear-gradient(to right, #1e3a8a, #d9411e); color: #fff; position: relative; left: -100%; height: 100%; width: 200%; transition: transform 0.6s; }
+        .container.active .overlay { transform: translateX(50%); }
+        .overlay-panel { position: absolute; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 0 40px; text-align: center; height: 100%; width: 50%; }
+        .overlay-right { right: 0; }
+        .overlay-left { transform: translateX(-20%); }
+        .container.active .overlay-left { transform: translateX(0); }
+
+        form { background: #fff; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 0 50px; height: 100%; text-align: center; }
+        input { background: #eee; border: none; padding: 12px 15px; margin: 8px 0; width: 100%; border-radius: 8px; outline: none; }
+        .btn { border-radius: 20px; border: 1px solid var(--fino-blue); background: var(--fino-blue); color: #fff; padding: 12px 45px; cursor: pointer; font-weight: bold; margin-top: 10px; text-transform: uppercase; transition: 0.3s; }
+        .btn:hover { background: var(--fino-red); border-color: var(--fino-red); }
+        .ghost { background: transparent; border-color: #fff; }
+
+        /* ড্যাশবোর্ড ও ব্যানার */
+        #main-dashboard { display: none; margin-left: 0; transition: 0.5s; }
+        .header-banner { position: relative; height: 180px; background: #000; overflow: hidden; display: flex; align-items: center; justify-content: center; color: white; border-bottom: 5px solid var(--fino-red); }
+        .h-slide { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; transition: 1.5s; opacity: 0; }
+        .h-slide.active { opacity: 0.5; }
+        
+        .headline { background: var(--fino-red); color: white; padding: 10px; font-weight: bold; }
+        .search-container { padding: 20px 100px 0 100px; }
+        .search-box { width: 100%; padding: 12px; border: 2px solid var(--fino-blue); border-radius: 25px; outline: none; }
+
+        .display-area { padding: 30px 30px 30px 100px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        .s-card { background: white; padding: 20px; border-radius: 12px; text-align: center; text-decoration: none; color: #333; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-bottom: 4px solid var(--fino-red); transition: 0.3s; }
+        .s-card:hover { transform: translateY(-5px); background: #fff5f2; }
+        .s-card ion-icon { font-size: 2em; color: var(--fino-blue); margin-bottom: 10px; }
+
+        /* ফিডব্যাক সেকশন */
+        .feedback-box { margin: 30px 20px 30px 100px; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-left: 5px solid var(--fino-blue); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="navigation" id="mainSidebar">
+        <ul>
+            <li onclick="showTab('home')"><a><span class="icon"><ion-icon name="home-outline"></ion-icon></span><span class="title">হোম পেজ</span></a></li>
+            <li onclick="showTab('services')"><a><span class="icon"><ion-icon name="grid-outline"></ion-icon></span><span class="title">সব সার্ভিস লিঙ্ক</span></a></li>
+            <li onclick="showTab('pdf-section')"><a><span class="icon"><ion-icon name="cloud-download-outline"></ion-icon></span><span class="title">পিডিএফ ফর্ম</span></a></li>
+            <li><a onclick="logout()"><span class="icon"><ion-icon name="log-out-outline"></ion-icon></span><span class="title">লগ আউট</span></a></li>
+        </ul>
+    </div>
+
+    <div id="auth-section">
+        <div class="container" id="loginContainer">
+            <div class="form-container sign-up-container">
+                <form>
+                    <h1 style="color:var(--fino-blue)">অন্য ইউজার</h1>
+                    <p>বর্তমানে শুধুমাত্র এডমিন এক্সেস আছে</p>
+                    <button type="button" class="btn ghost" style="color: black;" id="signInBtn">ফিরে যান</button>
+                </form>
+            </div>
+            <div class="form-container sign-in-container">
+                <form onsubmit="event.preventDefault(); loginAction();">
+                    <h1 style="color:var(--fino-blue)">লগইন</h1>
+                    <input type="text" id="user" placeholder="ইউজার আইডি (rajesh)" required />
+                    <input type="password" id="pass" placeholder="পাসওয়ার্ড (123)" required />
+                    <button type="submit" class="btn">প্রবেশ করুন</button>
+                </form>
+            </div>
+            <div class="overlay-container">
+                <div class="overlay">
+                    <div class="overlay-panel overlay-left">
+                        <h1>স্বাগতম!</h1>
+                        <p>লগইন করতে ফিরে যান</p>
+                    </div>
+                    <div class="overlay-panel overlay-right">
+                        <h1>রাজেশ ডিজিটাল ২৪</h1>
+                        <p>আপনার স্মার্ট পোর্টালে কাজ শুরু করুন</p>
+                        <button class="btn ghost" id="signUpBtn">অন্যান্য</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-dashboard">
+        <div class="header-banner">
+            <img src="https://via.placeholder.com/1200x200?text=Service+Banner+1" class="h-slide active">
+            <img src="https://via.placeholder.com/1200x200?text=Service+Banner+2" class="h-slide">
+            <img src="https://via.placeholder.com/1200x200?text=Service+Banner+3" class="h-slide">
+            
+            <div style="text-align:center; position: relative; z-index: 1;">
+                <h1 style="text-shadow: 2px 2px 5px rgba(0,0,0,0.8); font-size: 2.5em;">রাজেশ মজুমদার ডিজিটাল ২৪</h1>
+                <p style="font-weight: bold; font-size: 1.2em;">📍 তাহেরপুর, নদীয়া | মো: 9332749691</p>
+            </div>
+        </div>
+
+        <div class="headline">
+            <marquee>🔥 আধার কার্ড, ভোটার কার্ড, প্যান কার্ড ও সব ধরণের অনলাইন কাজ যত্ন সহকারে করা হয়। নতুন আপডেট পেতে ফিডব্যাক দিন।</marquee>
+        </div>
+
+        <div id="home" class="tab-content active">
+            <div class="display-area">
+                <div style="grid-column: 1/-1; background: white; padding: 25px; border-radius: 15px;">
+                    <h2>হ্যালো রাজেশ!</h2>
+                    <p>আপনার পোর্টালটি এখন পুরোপুরি আপডেট করা হয়েছে। নিচে আপনার প্রয়োজনীয় সার্ভিসগুলো পাবেন।</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="services" class="tab-content">
+            <div class="search-container">
+                <input type="text" id="sSearch" class="search-box" placeholder="সার্ভিস খুঁজুন..." onkeyup="searchService()">
+            </div>
+            <div class="display-area" id="sList">
+                <a href="https://myaadhaar.uidai.gov.in" target="_blank" class="s-card"><ion-icon name="card-outline"></ion-icon><br>আধার সার্ভিস</a>
+                <a href="https://voters.eci.gov.in" target="_blank" class="s-card"><ion-icon name="people-outline"></ion-icon><br>ভোটার কার্ড</a>
+                <a href="https://banglarbhumi.gov.in" target="_blank" class="s-card"><ion-icon name="map-outline"></ion-icon><br>বাংলার ভূমি</a>
+            </div>
+        </div>
+
+        <div id="pdf-section" class="tab-content">
+            <h2 style="padding: 20px 100px 0 100px; color: var(--fino-blue);">পিডিএফ ফর্ম ডাউনলোড</h2>
+            <div class="display-area">
+                <a href="voter_form.pdf" download class="s-card"><ion-icon name="document-outline"></ion-icon><br>ভোটার ফর্ম</a>
+                <a href="aadhar_form.pdf" download class="s-card"><ion-icon name="document-outline"></ion-icon><br>আধার ফর্ম</a>
+            </div>
+        </div>
+
+        <div class="feedback-box">
+            <h3 style="color: var(--fino-blue); margin-bottom: 10px;">মতামত বা রিকোয়েস্ট পাঠান</h3>
+            <textarea id="fMsg" placeholder="এখানে লিখুন..." style="width: 100%; height: 80px; padding: 12px; border: 1.5px solid #ddd; border-radius: 10px; outline: none; resize: none;"></textarea>
+            <button type="button" class="btn" onclick="sendF()">মেসেজ পাঠান</button>
+        </div>
+    </div>
+
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script>
+        // লগইন অ্যানিমেশন ও লজিক
+        const container = document.getElementById('loginContainer');
+        document.getElementById('signUpBtn').onclick = () => container.classList.add("active");
+        document.getElementById('signInBtn').onclick = () => container.classList.remove("active");
+
+        function loginAction() {
+            const u = document.getElementById('user').value;
+            const p = document.getElementById('pass').value;
+            if((u === "rajesh" && p === "123") || (u === "Me" && p === "Me")) {
+                document.getElementById('auth-section').style.display = "none";
+                document.getElementById('mainSidebar').style.display = "flex";
+                document.getElementById('main-dashboard').style.display = "block";
+                moveHeaderSlider(); // স্লাইডার চালু
+            } else { alert("ভুল ইউজার আইডি বা পাসওয়ার্ড!"); }
+        }
+
+        // ট্যাব কন্ট্রোল
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // সার্ভিস সার্চ
+        function searchService() {
+            let filter = document.getElementById('sSearch').value.toLowerCase();
+            let cards = document.getElementById('sList').getElementsByClassName('s-card');
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].style.display = cards[i].innerText.toLowerCase().includes(filter) ? "" : "none";
+            }
+        }
+
+        // ফিডব্যাক পাঠান (হোয়াটসঅ্যাপ)
+        function sendF() {
+            const msg = document.getElementById('fMsg').value;
+            if(!msg.trim()) return alert("মেসেজ লিখুন!");
+            window.open("https://wa.me/919332749691?text=Feedback: " + encodeURIComponent(msg), '_blank');
+            document.getElementById('fMsg').value = "";
+        }
+
+        // হেডার স্লাইডার লজিক
+        let hIdx = 0;
+        function moveHeaderSlider() {
+            const slides = document.querySelectorAll('.h-slide');
+            if(slides.length === 0) return;
+            slides.forEach(s => s.classList.remove('active'));
+            hIdx = (hIdx + 1) % slides.length;
+            slides[hIdx].classList.add('active');
+            setTimeout(moveHeaderSlider, 4000);
+        }
+
+        function logout() { location.reload(); }
+    </script>
+</body>
+</html>
